@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import TaskSelect from "./TaskSelect";
 import { requestTasks } from "./task-api";
 
 const emptyForm = {
@@ -42,7 +43,7 @@ export default function App() {
   }
 
   async function mutate(path, method, body, successMessage) {
-    setBusy(true);
+    setBusy(method);
     setError("");
     setMessage("");
     try {
@@ -61,7 +62,6 @@ export default function App() {
       setBusy(false);
     }
   }
-  // call createTask
   function createTask(event) {
     event.preventDefault();
     if (!form.title.trim()) {
@@ -152,28 +152,13 @@ export default function App() {
                 maxLength={500}
                 rows={4}
               />
-              <label htmlFor="status">Status</label>
-              <select
-                id="status"
-                name="status"
-                value={form.status}
-                onChange={changeField}
-              >
-                <option value="pending">Pending</option>
-                <option value="completed">Completed</option>
-              </select>
-              <label htmlFor="priority">Priority</label>
-              <select
-                id="priority"
-                name="priority"
-                value={form.priority}
-                onChange={changeField}
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-              <button type="submit">{busy ? "Saving…" : "Create task"}</button>
+              <TaskSelect id="status" label="Status" value={form.status} disabled={disabled}
+                options={[{ value: "pending", label: "Pending" }, { value: "completed", label: "Completed" }]}
+                onChange={(value) => setForm({ ...form, status: value })} />
+              <TaskSelect id="priority" label="Priority" value={form.priority} disabled={disabled}
+                options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]}
+                onChange={(value) => setForm({ ...form, priority: value })} />
+              <button type="submit">{busy === "POST" ? <><span className="spinner" aria-hidden="true" /> Saving task…</> : "Create task"}</button>
             </fieldset>
           </form>
         </section>
@@ -190,10 +175,18 @@ export default function App() {
               disabled={disabled}
               onClick={() => setRefresh((value) => value + 1)}
             >
-              Refresh tasks
+              {loading ? <><span className="spinner" aria-hidden="true" /> Refreshing…</> : "Refresh tasks"}
             </button>
           </div>
-          {loading && <p role="status">Loading tasks…</p>}
+          {loading && <div className="loading-state">
+            <p role="status"><span className="spinner" aria-hidden="true" /> Loading tasks…</p>
+            {tasks.length === 0 && <div className="skeleton-list" aria-hidden="true">
+              {[0, 1, 2].map((item) => <div className="skeleton-card" key={item}>
+                <div className="skeleton skeleton-title" /><div className="skeleton skeleton-description" />
+                <div className="skeleton skeleton-badges" /><div className="skeleton skeleton-button" />
+              </div>)}
+            </div>}
+          </div>}
           {!loading && !error && tasks.length === 0 && (
             <p>No tasks yet. Add your first task using the form.</p>
           )}

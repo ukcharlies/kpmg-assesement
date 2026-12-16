@@ -2,6 +2,16 @@
 
 Task management app for Track A, using JavaScript, Express, React, and PostgreSQL.
 
+## Screenshots
+
+### Desktop
+
+![Task Manager desktop view](docs/screenshots/desktop.png)
+
+### Mobile
+
+<img src="docs/screenshots/mobile.png" alt="Task Manager mobile view" width="390" />
+
 ## Environment setup
 
 Requirements: Node.js 24, npm, and Docker Desktop running (or Docker Engine with Compose). No local PostgreSQL installation is needed.

@@ -88,7 +88,7 @@ Title is required, trimmed, and limited to 200 characters. Description accepts n
 
 The server generates UUIDs and UTC creation timestamps. PUT replaces editable fields, so send all current fields when marking a task completed. Extra fields are ignored.
 
-Invalid input and malformed JSON return 400; unknown task IDs return 404. Errors use the JSON shape `{"error":"message"}`.
+Invalid input and malformed JSON return 400; unknown task IDs return 404. Errors use the JSON shape `{"error":"message"}`. Validation errors also include a `fields` object with messages for each invalid field. The form highlights missing titles and displays field errors inline. Description is optional; omitted status and priority use the defaults above.
 
 ## SQL scripts (J3)
 

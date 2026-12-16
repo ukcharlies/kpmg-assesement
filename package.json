@@ -10,10 +10,18 @@
     "check": "node --check task-utils.js && node --check server/app.js && node --check server/database.js && node --check server/task-repository.js && node --check server/index.js",
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "node --env-file-if-exists=.env --watch server/index.js",
-    "check:database": "node --env-file-if-exists=.env scripts/check-database.js"
+    "check:database": "node --env-file-if-exists=.env scripts/check-database.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
   }
 }

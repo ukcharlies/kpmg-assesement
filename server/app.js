@@ -11,20 +11,20 @@ function validateTask(body) {
     status = "pending",
     priority = "medium",
   } = body;
+  const fields = {};
   if (typeof title !== "string" || !title.trim() || title.trim().length > 200) {
-    return {
-      error: "Title must be a nonempty string of at most 200 characters",
-    };
+    fields.title = "Title must be a nonempty string of at most 200 characters";
   }
   if (description !== null && (typeof description !== "string" || description.length > 500)) {
-    return { error: "Description must be null or a string of at most 500 characters" };
+    fields.description = "Description must be null or a string of at most 500 characters";
   }
   if (!["pending", "completed"].includes(status)) {
-    return { error: "Status must be pending or completed" };
+    fields.status = "Status must be pending or completed";
   }
   if (!["low", "medium", "high"].includes(priority)) {
-    return { error: "Priority must be low, medium, or high" };
+    fields.priority = "Priority must be low, medium, or high";
   }
+  if (Object.keys(fields).length) return { error: Object.values(fields)[0], fields };
   return { value: { title: title.trim(), description, status, priority } };
 }
 
@@ -44,7 +44,7 @@ function createApp(repository) {
 
   app.post("/api/tasks", async (req, res) => {
     const result = validateTask(req.body);
-    if (result.error) return res.status(400).json({ error: result.error });
+    if (result.error) return res.status(400).json(result);
     const task = await repository.create(result.value);
     res.location(`/api/tasks/${task.id}`).status(201).json(task);
   });
@@ -55,7 +55,7 @@ function createApp(repository) {
       return res.status(404).json({ error: "Task not found" });
     }
     const result = validateTask(req.body);
-    if (result.error) return res.status(400).json({ error: result.error });
+    if (result.error) return res.status(400).json(result);
     const task = await repository.update(req.params.id, result.value);
     if (!task) return res.status(404).json({ error: "Task not found" });
     res.json(task);

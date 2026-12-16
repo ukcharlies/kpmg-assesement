@@ -24,5 +24,5 @@ test("PUT rejects invalid status without updating storage", async (t) => {
   const url = await startApi(t, { async findById() { return { id: "test-id" }; }, update() { assert.fail("Invalid update reached storage"); } });
   const response = await fetch(`${url}/test-id`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Write tests", status: "invalid" }) });
   assert.equal(response.status, 400);
-  assert.deepEqual(await response.json(), { error: "Status must be pending or completed" });
+  assert.deepEqual(await response.json(), { error: "Status must be pending or completed", fields: { status: "Status must be pending or completed" } });
 });

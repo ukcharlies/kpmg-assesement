@@ -15,7 +15,7 @@ test("POST without a title returns 400 without storing a task", async (t) => {
   });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
-    error: "Title must be a nonempty string of at most 200 characters",
+    error: "Title must be a nonempty string of at most 200 characters", fields: { title: "Title must be a nonempty string of at most 200 characters" },
   });
 });
 
@@ -57,4 +57,13 @@ test("malformed JSON returns a JSON error", async (t) => {
   });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "Invalid JSON body" });
+});
+
+test("POST reports all invalid fields together", async (t) => {
+  const url = await startApi(t, { create() { assert.fail("Invalid task reached storage"); } });
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: " ", description: 42, status: "invalid", priority: "urgent" }) });
+  assert.equal(response.status, 400);
+  const result = await response.json();
+  assert.deepEqual(Object.keys(result.fields), ["title", "description", "status", "priority"]);
+  assert.equal(result.error, result.fields.title);
 });

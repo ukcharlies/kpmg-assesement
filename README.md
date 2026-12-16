@@ -51,7 +51,7 @@ Keep the API running, then open another terminal:
 npm run dev:client
 ```
 
-Open `http://127.0.0.1:3000`. The page lists tasks and includes a controlled form for title, description, status, and priority. You can mark pending tasks completed or delete tasks. It reloads the task list after each successful change, displays loading and API errors, and keeps form input when creation fails. Use Refresh tasks to retry a failed load.
+Open `http://127.0.0.1:3000`. The page lists tasks and includes a controlled form for title, description, status, and priority. Use Edit task to update title, description, status, or priority in the form. Save changes applies the update; Cancel editing returns to creation. You can also mark pending tasks completed or delete tasks. It reloads the task list after each successful change, displays loading and API errors, and keeps form input when creation fails. Use Refresh tasks to retry a failed load.
 
 The Vite development server forwards `/api` requests to the backend using `PORT` from `.env`. Restart Vite if you change that port. Database credentials stay on the server; they are not passed to React.
 
@@ -131,7 +131,6 @@ Implementation was developed on `feature/task-management` and merged into `main`
 - PostgreSQL 16 runs in Docker; the Node API runs locally and connects using `.env`.
 - `npm test` runs unit tests and HTTP API tests using isolated repository stubs, without Docker. `npm run check:database` separately verifies real PostgreSQL persistence.
 - Authentication and per-user task ownership are not implemented.
-- There is no frontend form to edit existing task titles or descriptions; the API supports this through PUT.
 - There is no production deployment configuration. The API and frontend run as separate local processes.
 
 ## Verification

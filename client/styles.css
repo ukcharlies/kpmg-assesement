@@ -344,3 +344,5 @@ button .spinner { margin-right: 7px; vertical-align: middle; }
 [aria-invalid="true"] { border-color: #b42318; background-color: #fffafa; }
 .field-error { color: #a32121; font-size: .8rem; margin: -12px 0 18px; }
 .select-field .field-error { margin: 6px 0 0; }
+
+.cancel-edit { width: 100%; margin-top: 10px; }

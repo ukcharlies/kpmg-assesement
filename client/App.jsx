@@ -11,6 +11,7 @@ const emptyForm = {
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -44,7 +45,7 @@ export default function App() {
     setFieldErrors((fields) => ({ ...fields, [event.target.name]: undefined }));
   }
 
-  async function mutate(path, method, body, successMessage) {
+  async function mutate(path, method, body, successMessage, fromForm = false) {
     setFieldErrors({});
     setBusy(method);
     setError("");
@@ -54,19 +55,22 @@ export default function App() {
         method,
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-      if (method === "POST") setForm(emptyForm);
+      if (fromForm || (method === "DELETE" && path === `/${editingId}`)) {
+        setForm(emptyForm);
+        setEditingId(null);
+      }
       setMessage(successMessage);
       setLoading(true);
       // Fetch the saved list rather than guessing the result locally.
       setRefresh((value) => value + 1);
     } catch (error) {
-      if (method === "POST") setFieldErrors(error.fields || {});
+      if (fromForm) setFieldErrors(error.fields || {});
       setError(error.message);
     } finally {
       setBusy(false);
     }
   }
-  function createTask(event) {
+  function saveTask(event) {
     event.preventDefault();
     const fields = {};
     if (!form.title.trim()) fields.title = "Enter a task title.";
@@ -79,7 +83,24 @@ export default function App() {
       document.getElementById(Object.keys(fields)[0])?.focus();
       return;
     }
-    mutate("", "POST", form, "Task created.");
+    mutate(editingId ? `/${editingId}` : "", editingId ? "PUT" : "POST", form, editingId ? "Task updated." : "Task created.", true);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFieldErrors({});
+    setError("");
+  }
+
+  function editTask(task) {
+    setEditingId(task.id);
+    setForm({ title: task.title, description: task.description ?? "", status: task.status, priority: task.priority });
+    setFieldErrors({});
+    setError("");
+    setMessage("");
+    document.getElementById("title")?.focus();
+    document.getElementById("create-heading")?.scrollIntoView({ block: "start" });
   }
 
   function completeTask(task) {
@@ -142,8 +163,8 @@ export default function App() {
 
       <div className="layout">
         <section className="panel" aria-labelledby="create-heading">
-          <h2 id="create-heading">New task</h2>
-          <form onSubmit={createTask} noValidate>
+          <h2 id="create-heading">{editingId ? "Edit task" : "New task"}</h2>
+          <form onSubmit={saveTask} noValidate>
             <fieldset disabled={disabled}>
               <label htmlFor="title">Title <span className="required-label">(required)</span></label>
               <input
@@ -175,7 +196,8 @@ export default function App() {
               <TaskSelect id="priority" label="Priority" error={fieldErrors.priority} value={form.priority} disabled={disabled}
                 options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]}
                 onChange={(value) => setForm({ ...form, priority: value })} />
-              <button type="submit">{busy === "POST" ? <><span className="spinner" aria-hidden="true" /> Saving task…</> : "Create task"}</button>
+              <button type="submit">{(busy === "POST" || (busy === "PUT" && editingId)) ? <><span className="spinner" aria-hidden="true" /> Saving task…</> : editingId ? "Save changes" : "Create task"}</button>
+              {editingId && <button type="button" className="secondary cancel-edit" onClick={cancelEdit}>Cancel editing</button>}
             </fieldset>
           </form>
         </section>
@@ -223,6 +245,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="actions">
+                  <button className="secondary" disabled={disabled} onClick={() => editTask(task)}>Edit task</button>
                   {task.status !== "completed" && (
                     <button
                       disabled={disabled}

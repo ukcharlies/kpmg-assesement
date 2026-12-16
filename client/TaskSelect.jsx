@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-export default function TaskSelect({ id, label, value, options, onChange, disabled }) {
+export default function TaskSelect({ id, label, value, options, onChange, disabled, error }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef(null);
@@ -58,12 +58,14 @@ export default function TaskSelect({ id, label, value, options, onChange, disabl
         aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open} aria-controls={`${id}-options`} aria-haspopup="listbox"
         aria-activedescendant={open ? `${id}-option-${active}` : undefined}
+        aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
         disabled={disabled} onKeyDown={keyDown}
         onClick={() => { setActive(selected); setOpen(!open); }}
       >
         <span id={`${id}-value`}>{options[selected]?.label}</span>
         <svg className="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
+      {error && <p id={`${id}-error`} className="field-error">{error}</p>}
       {open && (
         <ul id={`${id}-options`} role="listbox" aria-labelledby={`${id}-label`} className="select-options">
           {options.map((option, index) => (

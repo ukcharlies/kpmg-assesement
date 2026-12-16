@@ -4,7 +4,7 @@ FROM Tasks
 WHERE Status = 'pending'
 ORDER BY CreatedAt ASC, TaskID ASC;
 
--- Number of tasks for each status present in the table.
+-- Task counts by status.
 SELECT Status, COUNT(*) AS TaskCount
 FROM Tasks
 GROUP BY Status

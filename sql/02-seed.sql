@@ -1,4 +1,3 @@
--- Fixed IDs make repeated seed runs safe without replacing existing tasks.
 INSERT INTO Tasks (TaskID, Title, Description, Status, Priority)
 VALUES
     ('00000000-0000-4000-8000-000000000001', 'Fix login bug', 'Correct the login validation.', 'completed', 'high'),

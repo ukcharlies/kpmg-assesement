@@ -9,6 +9,7 @@ async function start() {
   }
   const pool = createPool();
   try {
+    // Fail early if the database or table is missing.
     await pool.query("SELECT TaskID FROM Tasks LIMIT 1");
   } catch (error) {
     await pool.end();

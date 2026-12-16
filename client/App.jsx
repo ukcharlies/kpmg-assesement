@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { requestTasks } from "./task-api";
 
-const emptyForm = { title: "", description: "", status: "pending", priority: "medium" };
+const emptyForm = {
+  title: "",
+  description: "",
+  status: "pending",
+  priority: "medium",
+};
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
@@ -18,7 +23,8 @@ export default function App() {
     setError("");
     requestTasks("", { signal: controller.signal })
       .then((data) => {
-        if (!Array.isArray(data)) throw new Error("The API returned an invalid task list.");
+        if (!Array.isArray(data))
+          throw new Error("The API returned an invalid task list.");
         if (!controller.signal.aborted) setTasks(data);
       })
       .catch((error) => {
@@ -27,6 +33,7 @@ export default function App() {
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
+    // Ignore requests from an old render or a page that has closed.
     return () => controller.abort();
   }, [refresh]);
 
@@ -39,10 +46,14 @@ export default function App() {
     setError("");
     setMessage("");
     try {
-      await requestTasks(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+      await requestTasks(path, {
+        method,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
       if (method === "POST") setForm(emptyForm);
       setMessage(successMessage);
       setLoading(true);
+      // Fetch the saved list rather than guessing the result locally.
       setRefresh((value) => value + 1);
     } catch (error) {
       setError(error.message);
@@ -50,7 +61,7 @@ export default function App() {
       setBusy(false);
     }
   }
-
+  // call createTask
   function createTask(event) {
     event.preventDefault();
     if (!form.title.trim()) {
@@ -61,12 +72,17 @@ export default function App() {
   }
 
   function completeTask(task) {
-    mutate(`/${task.id}`, "PUT", {
-      title: task.title,
-      description: task.description,
-      status: "completed",
-      priority: task.priority,
-    }, "Task completed.");
+    mutate(
+      `/${task.id}`,
+      "PUT",
+      {
+        title: task.title,
+        description: task.description,
+        status: "completed",
+        priority: task.priority,
+      },
+      "Task completed.",
+    );
   }
 
   const disabled = busy || loading;
@@ -75,7 +91,13 @@ export default function App() {
   return (
     <main>
       <div className="topbar">
-        <img className="brand-logo" src="/kpmg-logo.svg" alt="KPMG" width="112" height="46" />
+        <img
+          className="brand-logo"
+          src="/kpmg-logo.svg"
+          alt="KPMG"
+          width="112"
+          height="46"
+        />
         <span className="assessment-label">Developer assessment</span>
       </div>
       <header className="page-heading">
@@ -85,12 +107,27 @@ export default function App() {
       </header>
 
       <div className="summary" aria-label="Task summary">
-        <div><span>Total tasks</span><strong>{loading ? "—" : tasks.length}</strong></div>
-        <div><span>Pending</span><strong>{loading ? "—" : tasks.length - completed}</strong></div>
-        <div><span>Completed</span><strong>{loading ? "—" : completed}</strong></div>
+        <div>
+          <span>Total tasks</span>
+          <strong>{loading ? "—" : tasks.length}</strong>
+        </div>
+        <div>
+          <span>Pending</span>
+          <strong>{loading ? "—" : tasks.length - completed}</strong>
+        </div>
+        <div>
+          <span>Completed</span>
+          <strong>{loading ? "—" : completed}</strong>
+        </div>
       </div>
-      {error && <div className="error" role="alert">{error}</div>}
-      <p className="message" role="status">{message}</p>
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
+      <p className="message" role="status">
+        {message}
+      </p>
 
       <div className="layout">
         <section className="panel" aria-labelledby="create-heading">
@@ -98,16 +135,40 @@ export default function App() {
           <form onSubmit={createTask}>
             <fieldset disabled={disabled}>
               <label htmlFor="title">Title</label>
-              <input id="title" name="title" value={form.title} onChange={changeField} required maxLength={200} />
+              <input
+                id="title"
+                name="title"
+                value={form.title}
+                onChange={changeField}
+                required
+                maxLength={200}
+              />
               <label htmlFor="description">Description</label>
-              <textarea id="description" name="description" value={form.description} onChange={changeField} maxLength={500} rows={4} />
+              <textarea
+                id="description"
+                name="description"
+                value={form.description}
+                onChange={changeField}
+                maxLength={500}
+                rows={4}
+              />
               <label htmlFor="status">Status</label>
-              <select id="status" name="status" value={form.status} onChange={changeField}>
+              <select
+                id="status"
+                name="status"
+                value={form.status}
+                onChange={changeField}
+              >
                 <option value="pending">Pending</option>
                 <option value="completed">Completed</option>
               </select>
               <label htmlFor="priority">Priority</label>
-              <select id="priority" name="priority" value={form.priority} onChange={changeField}>
+              <select
+                id="priority"
+                name="priority"
+                value={form.priority}
+                onChange={changeField}
+              >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
@@ -117,25 +178,63 @@ export default function App() {
           </form>
         </section>
 
-        <section className="panel" aria-labelledby="tasks-heading" aria-busy={loading}>
+        <section
+          className="panel"
+          aria-labelledby="tasks-heading"
+          aria-busy={loading}
+        >
           <div className="list-heading">
             <h2 id="tasks-heading">Tasks</h2>
-            <button className="secondary" disabled={disabled} onClick={() => setRefresh((value) => value + 1)}>Refresh tasks</button>
+            <button
+              className="secondary"
+              disabled={disabled}
+              onClick={() => setRefresh((value) => value + 1)}
+            >
+              Refresh tasks
+            </button>
           </div>
           {loading && <p role="status">Loading tasks…</p>}
-          {!loading && !error && tasks.length === 0 && <p>No tasks yet. Add your first task using the form.</p>}
+          {!loading && !error && tasks.length === 0 && (
+            <p>No tasks yet. Add your first task using the form.</p>
+          )}
           <ul className="task-list">
             {tasks.map((task) => (
               <li key={task.id} className="task">
                 <h3>{task.title}</h3>
-                {task.description && <p className="description">{task.description}</p>}
+                {task.description && (
+                  <p className="description">{task.description}</p>
+                )}
                 <div className="details">
-                  <span className={`badge ${task.status}`}>Status: {task.status}</span>
-                  <span className={`badge priority-${task.priority}`}>Priority: {task.priority}</span>
+                  <span className={`badge ${task.status}`}>
+                    Status: {task.status}
+                  </span>
+                  <span className={`badge priority-${task.priority}`}>
+                    Priority: {task.priority}
+                  </span>
                 </div>
                 <div className="actions">
-                  {task.status !== "completed" && <button disabled={disabled} onClick={() => completeTask(task)}>Mark completed</button>}
-                  <button className="delete" disabled={disabled} onClick={() => mutate(`/${task.id}`, "DELETE", undefined, "Task deleted.")}>Delete</button>
+                  {task.status !== "completed" && (
+                    <button
+                      disabled={disabled}
+                      onClick={() => completeTask(task)}
+                    >
+                      Mark completed
+                    </button>
+                  )}
+                  <button
+                    className="delete"
+                    disabled={disabled}
+                    onClick={() =>
+                      mutate(
+                        `/${task.id}`,
+                        "DELETE",
+                        undefined,
+                        "Task deleted.",
+                      )
+                    }
+                  >
+                    Delete
+                  </button>
                 </div>
               </li>
             ))}

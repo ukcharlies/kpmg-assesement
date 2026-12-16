@@ -1,10 +1,12 @@
 const { randomUUID } = require("node:crypto");
 
+// Keep database column names out of the API response.
 const columns = `TaskID AS id, Title AS title, Description AS description,
   Status AS status, Priority AS priority, CreatedAt AS "createdAt"`;
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Routes handle HTTP; this file handles storage.
 function createTaskRepository(pool) {
   return {
     async findAll() {
@@ -21,6 +23,7 @@ function createTaskRepository(pool) {
       );
       return result.rows[0] || null;
     },
+    // Pass values separately so user input is never treated as SQL.
     async create({ title, description, status, priority }) {
       const result = await pool.query(
         `INSERT INTO Tasks (TaskID, Title, Description, Status, Priority)

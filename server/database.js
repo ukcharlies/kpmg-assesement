@@ -8,6 +8,7 @@ function createPool() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("POSTGRES_PORT must be an integer between 1 and 65535");
   }
+  // Reuse connections instead of opening one for each request.
   const pool = new Pool({
     host: process.env.POSTGRES_HOST || "127.0.0.1",
     port,

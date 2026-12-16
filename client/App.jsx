@@ -14,6 +14,7 @@ export default function App() {
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [refresh, setRefresh] = useState(0);
@@ -40,9 +41,11 @@ export default function App() {
 
   function changeField(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
+    setFieldErrors((fields) => ({ ...fields, [event.target.name]: undefined }));
   }
 
   async function mutate(path, method, body, successMessage) {
+    setFieldErrors({});
     setBusy(method);
     setError("");
     setMessage("");
@@ -57,6 +60,7 @@ export default function App() {
       // Fetch the saved list rather than guessing the result locally.
       setRefresh((value) => value + 1);
     } catch (error) {
+      if (method === "POST") setFieldErrors(error.fields || {});
       setError(error.message);
     } finally {
       setBusy(false);
@@ -64,8 +68,15 @@ export default function App() {
   }
   function createTask(event) {
     event.preventDefault();
-    if (!form.title.trim()) {
-      setError("Enter a task title.");
+    const fields = {};
+    if (!form.title.trim()) fields.title = "Enter a task title.";
+    else if (form.title.trim().length > 200) fields.title = "Keep the title under 201 characters.";
+    if (form.description.length > 500) fields.description = "Keep the description under 501 characters.";
+    if (Object.keys(fields).length) {
+      setFieldErrors(fields);
+      setError("Please check the highlighted fields.");
+      setMessage("");
+      document.getElementById(Object.keys(fields)[0])?.focus();
       return;
     }
     mutate("", "POST", form, "Task created.");
@@ -132,9 +143,9 @@ export default function App() {
       <div className="layout">
         <section className="panel" aria-labelledby="create-heading">
           <h2 id="create-heading">New task</h2>
-          <form onSubmit={createTask}>
+          <form onSubmit={createTask} noValidate>
             <fieldset disabled={disabled}>
-              <label htmlFor="title">Title</label>
+              <label htmlFor="title">Title <span className="required-label">(required)</span></label>
               <input
                 id="title"
                 name="title"
@@ -142,7 +153,10 @@ export default function App() {
                 onChange={changeField}
                 required
                 maxLength={200}
+                aria-invalid={!!fieldErrors.title}
+                aria-describedby={fieldErrors.title ? "title-error" : undefined}
               />
+              {fieldErrors.title && <p id="title-error" className="field-error">{fieldErrors.title}</p>}
               <label htmlFor="description">Description</label>
               <textarea
                 id="description"
@@ -150,12 +164,15 @@ export default function App() {
                 value={form.description}
                 onChange={changeField}
                 maxLength={500}
+                aria-invalid={!!fieldErrors.description}
+                aria-describedby={fieldErrors.description ? "description-error" : undefined}
                 rows={4}
               />
-              <TaskSelect id="status" label="Status" value={form.status} disabled={disabled}
+              {fieldErrors.description && <p id="description-error" className="field-error">{fieldErrors.description}</p>}
+              <TaskSelect id="status" label="Status" error={fieldErrors.status} value={form.status} disabled={disabled}
                 options={[{ value: "pending", label: "Pending" }, { value: "completed", label: "Completed" }]}
                 onChange={(value) => setForm({ ...form, status: value })} />
-              <TaskSelect id="priority" label="Priority" value={form.priority} disabled={disabled}
+              <TaskSelect id="priority" label="Priority" error={fieldErrors.priority} value={form.priority} disabled={disabled}
                 options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]}
                 onChange={(value) => setForm({ ...form, priority: value })} />
               <button type="submit">{busy === "POST" ? <><span className="spinner" aria-hidden="true" /> Saving task…</> : "Create task"}</button>

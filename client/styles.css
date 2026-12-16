@@ -339,3 +339,8 @@ button .spinner { margin-right: 7px; vertical-align: middle; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { to { background-position: -220% 0; } }
 @media (prefers-reduced-motion: reduce) { .spinner, .skeleton { animation: none; } input, textarea, .select-chevron { transition: none; } }
+
+.required-label { font-weight: 400; color: #526077; font-size: .8rem; }
+[aria-invalid="true"] { border-color: #b42318; background-color: #fffafa; }
+.field-error { color: #a32121; font-size: .8rem; margin: -12px 0 18px; }
+.select-field .field-error { margin: 6px 0 0; }

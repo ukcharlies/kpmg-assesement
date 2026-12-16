@@ -18,7 +18,9 @@ export async function requestTasks(path = "", options = {}) {
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(data?.error || `Request failed (${response.status}). Please try again.`);
+    const error = new Error(data?.error || `Request failed (${response.status}). Please try again.`);
+    error.fields = data?.fields || {};
+    throw error;
   }
   if (data === null) throw new Error("The API returned an invalid response.");
   return data;

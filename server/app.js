@@ -49,7 +49,7 @@ function createApp(repository = createTaskRepository()) {
     res.location(`/api/tasks/${task.id}`).status(201).json(task);
   });
 
-  // PUT replaces editable fields; title is required, other fields use defaults.thid is used only whjen the system goes through some type of update inthe system and i want it all alive
+  // PUT replaces editable fields; title is required, other fields use defaults.
   app.put("/api/tasks/:id", async (req, res) => {
     if (!(await repository.findById(req.params.id))) {
       return res.status(404).json({ error: "Task not found" });

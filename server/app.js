@@ -1,5 +1,4 @@
 const express = require("express");
-const { createTaskRepository } = require("./task-repository");
 
 function validateTask(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -16,8 +15,8 @@ function validateTask(body) {
       error: "Title must be a nonempty string of at most 200 characters",
     };
   }
-  if (typeof description !== "string" || description.length > 500) {
-    return { error: "Description must be a string of at most 500 characters" };
+  if (description !== null && (typeof description !== "string" || description.length > 500)) {
+    return { error: "Description must be null or a string of at most 500 characters" };
   }
   if (!["pending", "completed"].includes(status)) {
     return { error: "Status must be pending or completed" };
@@ -28,7 +27,7 @@ function validateTask(body) {
   return { value: { title: title.trim(), description, status, priority } };
 }
 
-function createApp(repository = createTaskRepository()) {
+function createApp(repository) {
   const app = express();
   app.use(express.json({ limit: "100kb" }));
 

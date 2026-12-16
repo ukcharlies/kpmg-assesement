@@ -1,4 +1,5 @@
 function getCompletedTasks(tasks) {
+  // Use === to compare; = would change the status and include every task.
   return tasks.filter((task) => task.status === "completed");
 }
 

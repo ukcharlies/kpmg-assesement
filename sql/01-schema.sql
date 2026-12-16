@@ -7,3 +7,4 @@ CREATE TABLE Tasks (
     Priority VARCHAR(20) NOT NULL CHECK (Priority IN ('low', 'medium', 'high')),
     CreatedAt TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+

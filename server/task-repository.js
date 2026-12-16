@@ -2,7 +2,8 @@ const { randomUUID } = require("node:crypto");
 
 const columns = `TaskID AS id, Title AS title, Description AS description,
   Status AS status, Priority AS priority, CreatedAt AS "createdAt"`;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function createTaskRepository(pool) {
   return {
@@ -15,7 +16,8 @@ function createTaskRepository(pool) {
     async findById(id) {
       if (!uuidPattern.test(id)) return null;
       const result = await pool.query(
-        `SELECT ${columns} FROM Tasks WHERE TaskID = $1`, [id],
+        `SELECT ${columns} FROM Tasks WHERE TaskID = $1`,
+        [id],
       );
       return result.rows[0] || null;
     },
@@ -38,7 +40,9 @@ function createTaskRepository(pool) {
     },
     async delete(id) {
       if (!uuidPattern.test(id)) return false;
-      const result = await pool.query("DELETE FROM Tasks WHERE TaskID = $1", [id]);
+      const result = await pool.query("DELETE FROM Tasks WHERE TaskID = $1", [
+        id,
+      ]);
       return result.rowCount > 0;
     },
   };

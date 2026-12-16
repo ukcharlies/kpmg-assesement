@@ -14,6 +14,7 @@ export async function requestTasks(path = "", options = {}) {
     if (options.signal?.aborted) throw error;
     throw new Error("Cannot reach the API. Check that the server is running and try again.");
   }
+  // DELETE succeeds without a JSON body.
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok) {

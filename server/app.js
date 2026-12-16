@@ -1,5 +1,6 @@
 const express = require("express");
 
+// Share the rules between create and update; SQL constraints are the backup.
 function validateTask(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Request body must be a JSON object" };

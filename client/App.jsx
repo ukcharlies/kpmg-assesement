@@ -131,7 +131,7 @@ export default function App() {
                 {task.description && <p className="description">{task.description}</p>}
                 <div className="details">
                   <span className={`badge ${task.status}`}>Status: {task.status}</span>
-              <span className={`badge priority-${task.priority}`}>Priority: {task.priority}</span>
+                  <span className={`badge priority-${task.priority}`}>Priority: {task.priority}</span>
                 </div>
                 <div className="actions">
                   {task.status !== "completed" && <button disabled={disabled} onClick={() => completeTask(task)}>Mark completed</button>}
